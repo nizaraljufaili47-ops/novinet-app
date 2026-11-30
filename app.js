@@ -1014,22 +1014,33 @@ document.querySelectorAll('.chip').forEach(chip => {
   });
 });
 
-// idle waveform animation
+// idle waveform animation — draws only while its view is on screen (it lives in a
+// view that is display:none most of the time), ~25 fps, time-based, and not at all
+// for people who asked for reduced motion.
 function animateWave(id, amp){
   const path = document.getElementById(id);
   if (!path) return;
-  let t = 0;
-  function frame(){
-    t += 0.04;
-    let d = 'M0,45 ';
-    for(let x=0; x<=600; x+=12){
-      const y = 45 + Math.sin(x*0.03 + t) * amp * (0.4 + 0.6*Math.sin(x*0.01+t*0.5));
-      d += `L${x},${y} `;
+  const svg = path.ownerSVGElement;
+  const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let last = 0;
+  function frame(now){
+    if (document.hidden || !svg.getClientRects().length || (reduce && reduce.matches)) {
+      setTimeout(() => requestAnimationFrame(frame), 500);
+      return;
     }
-    path.setAttribute('d', d);
+    if (now - last >= 40) {
+      last = now;
+      const t = now * 0.0024;
+      let d = 'M0,45 ';
+      for(let x=0; x<=600; x+=12){
+        const y = 45 + Math.sin(x*0.03 + t) * amp * (0.4 + 0.6*Math.sin(x*0.01+t*0.5));
+        d += `L${x},${y} `;
+      }
+      path.setAttribute('d', d);
+    }
     requestAnimationFrame(frame);
   }
-  frame();
+  requestAnimationFrame(frame);
 }
 animateWave('waveVpn', 6);
 
