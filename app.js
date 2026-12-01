@@ -79,7 +79,7 @@ async function refreshHomeVpnToggle(){
     return;
   }
   try {
-    const res = await fetch(NOVINET_VPN_API + '/api/status/' + id);
+    const res = await fetch(NOVINET_VPN_API + '/api/status/' + encodeURIComponent(id));
     if (!res.ok) return;
     const data = await res.json();
     if (data.status === 'approved') {
@@ -218,7 +218,7 @@ async function checkVpnStatus(){
   const resultBox = document.getElementById('vpnReqResult');
   if (!id || !resultBox) return;
   try {
-    const res = await fetch(NOVINET_VPN_API + '/api/status/' + id);
+    const res = await fetch(NOVINET_VPN_API + '/api/status/' + encodeURIComponent(id));
     if (!res.ok) return;
     const data = await res.json();
     if (data.status === 'approved' && data.config && !/^\s*(Pre|Post)(Up|Down)\s*=|^\s*SaveConfig\s*=|^\s*Table\s*=/mi.test(String(data.config))) {
